@@ -70,6 +70,15 @@ jobs:
             yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
           fi
 
+      - name: Fix missing Locale import
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          FILE="app/src/main/java/com/kawalees/app/MainActivity.kt"
+          if [ -f "$FILE" ] && ! grep -q 'import java\.util\.Locale' "$FILE"; then
+            sed -i '1s/$/\n\nimport java.util.Locale/' "$FILE"
+            echo "Added import java.util.Locale to MainActivity.kt"
+          fi
+
       - name: Build APK
         working-directory: ${{ env.PROJECT_DIR }}
         env:
@@ -110,5 +119,5 @@ jobs:
             نسخة **كواليس v${{ env.APP_VER }}** للمراقبة المحلية فقط (مبنية تلقائياً عبر GitHub Actions).
             حمّل ملف `kawalees-monitor.apk` مباشرة وثبّته على جهازك بدون فك ضغط.
           files: release-assets/kawalees-monitor.apk
-          prerelease: false
-          make_latest: "true"
+          prerelease: true
+          make_latest: "false"
